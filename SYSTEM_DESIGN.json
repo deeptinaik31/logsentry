@@ -1,0 +1,306 @@
+{
+  "summary": "LogSentry - AI-Driven System Log Analyzer. A web interface for a Python-based tool that parses large Linux system logs, detects anomalies, identifies failure patterns (OOM, crashes), and generates structured reports.",
+  "designSeed": "wvb7bd50",
+  "projectType": "full-stack",
+  "needsAuth": true,
+  "authReasoning": "System logs contain sensitive infrastructure data. Access must be restricted to authorized personnel (sysadmins, devops) to prevent exposure of system vulnerabilities or architecture details.",
+  "features": [
+    "Log file upload and parsing",
+    "Anomaly detection (OOM, crashes, disk failures)",
+    "Pattern recognition for failure classification",
+    "Structured failure report generation",
+    "Severity level classification",
+    "Dashboard for log analysis metrics"
+  ],
+  "layoutStyle": "Scroll Narrative - Full-screen chapters that tell a story as you scroll. Each viewport is a complete thought. Like Apple product pages.",
+  "colorMood": "Gradient-rich with smooth transitions",
+  "primaryColor": "#4A1ACB",
+  "colorPalette": [
+    "#6B871E",
+    "#7DA11E",
+    "#C81BAA",
+    "#CE1A5E",
+    "#D32719"
+  ],
+  "animationStyle": "Smooth page transitions",
+  "uiPrompt": "Implement a premium, data-dense UI for log analysis. Cards MUST have `border border-gray-200 rounded-xl shadow-sm hover:shadow-lg` to create depth. Use `border-l-4 border-[#4A1ACB]` for highlighting active log entries or critical alerts. Buttons require `shadow-sm shadow-[#4A1ACB]/25 hover:-translate-y-1 hover:shadow-md transition-all duration-300`. Inputs and search bars need `border border-gray-300 focus:border-[#4A1ACB] focus:ring-2 focus:ring-[#4A1ACB]/20`. Use severity badges with colors from the palette: `#D32719` for critical, `#C81BAA` for warnings, `#6B871E` for info. Tables must be `border border-gray-200 rounded-xl overflow-hidden divide-y divide-gray-100` with `hover:bg-gray-50` on rows.",
+  "models": [
+    {
+      "name": "User",
+      "file": "src/models/User.ts",
+      "fields": [
+        "name: String",
+        "email: String",
+        "passwordHash: String",
+        "role: String (admin, analyst)"
+      ]
+    },
+    {
+      "name": "LogAnalysis",
+      "file": "src/models/LogAnalysis.ts",
+      "fields": [
+        "filename: String",
+        "uploadDate: Date",
+        "uploadedBy: ObjectId(User)",
+        "status: String (pending, processing, completed, failed)",
+        "totalLines: Number",
+        "anomaliesFound: Number",
+        "criticalErrors: Number",
+        "warnings: Number"
+      ]
+    },
+    {
+      "name": "LogEntry",
+      "file": "src/models/LogEntry.ts",
+      "fields": [
+        "analysisId: ObjectId(LogAnalysis)",
+        "timestamp: Date",
+        "severity: String (INFO, WARNING, ERROR, CRITICAL)",
+        "message: String",
+        "patternCategory: String (OOM, SERVICE_CRASH, DISK_FAILURE, OTHER)",
+        "rawLine: String"
+      ]
+    }
+  ],
+  "apiRoutes": [
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "file": "src/app/api/auth/login/route.ts",
+      "description": "Authenticate user"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/register",
+      "file": "src/app/api/auth/register/route.ts",
+      "description": "Register new user"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "file": "src/app/api/auth/me/route.ts",
+      "description": "Get current user session"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "file": "src/app/api/auth/logout/route.ts",
+      "description": "End user session"
+    },
+    {
+      "method": "GET",
+      "path": "/api/analyses",
+      "file": "src/app/api/analyses/route.ts",
+      "description": "List all log analyses"
+    },
+    {
+      "method": "POST",
+      "path": "/api/analyses",
+      "file": "src/app/api/analyses/route.ts",
+      "description": "Upload a new log file for analysis"
+    },
+    {
+      "method": "GET",
+      "path": "/api/analyses/[id]",
+      "file": "src/app/api/analyses/[id]/route.ts",
+      "description": "Get specific analysis details and summary"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/analyses/[id]",
+      "file": "src/app/api/analyses/[id]/route.ts",
+      "description": "Delete an analysis"
+    },
+    {
+      "method": "GET",
+      "path": "/api/analyses/[id]/entries",
+      "file": "src/app/api/analyses/[id]/entries/route.ts",
+      "description": "Get parsed log entries for an analysis with filtering"
+    },
+    {
+      "method": "GET",
+      "path": "/api/dashboard/stats",
+      "file": "src/app/api/dashboard/stats/route.ts",
+      "description": "Get aggregated stats for dashboard"
+    }
+  ],
+  "pages": [
+    {
+      "path": "/",
+      "file": "src/app/page.tsx",
+      "description": "Landing page highlighting the AI-driven log analysis capabilities",
+      "crud": [
+        "read"
+      ],
+      "usesApi": [],
+      "isProtected": false,
+      "requiredRole": null
+    },
+    {
+      "path": "/login",
+      "file": "src/app/login/page.tsx",
+      "description": "User login",
+      "crud": [
+        "create"
+      ],
+      "usesApi": [
+        "/api/auth/login"
+      ],
+      "isProtected": false,
+      "requiredRole": null
+    },
+    {
+      "path": "/register",
+      "file": "src/app/register/page.tsx",
+      "description": "User registration",
+      "crud": [
+        "create"
+      ],
+      "usesApi": [
+        "/api/auth/register"
+      ],
+      "isProtected": false,
+      "requiredRole": null
+    },
+    {
+      "path": "/dashboard",
+      "file": "src/app/dashboard/page.tsx",
+      "description": "Main dashboard showing recent analyses and system-wide stats",
+      "crud": [
+        "read",
+        "delete"
+      ],
+      "usesApi": [
+        "/api/dashboard/stats",
+        "/api/analyses"
+      ],
+      "isProtected": true,
+      "requiredRole": "user"
+    },
+    {
+      "path": "/upload",
+      "file": "src/app/upload/page.tsx",
+      "description": "Interface to upload new log files",
+      "crud": [
+        "create"
+      ],
+      "usesApi": [
+        "/api/analyses"
+      ],
+      "isProtected": true,
+      "requiredRole": "user"
+    },
+    {
+      "path": "/analysis/[id]",
+      "file": "src/app/analysis/[id]/page.tsx",
+      "description": "Detailed view of a specific log analysis, showing anomalies and structured reports",
+      "crud": [
+        "read"
+      ],
+      "usesApi": [
+        "/api/analyses/[id]",
+        "/api/analyses/[id]/entries"
+      ],
+      "isProtected": true,
+      "requiredRole": "user"
+    }
+  ],
+  "authSystem": {
+    "provider": "src/contexts/AuthContext.tsx",
+    "hook": "src/hooks/useAuth.ts",
+    "middleware": "src/middleware.ts",
+    "protectedWrapper": "src/components/ProtectedRoute.tsx"
+  },
+  "components": [
+    {
+      "name": "Navbar",
+      "file": "src/components/Navbar.tsx",
+      "description": "Main navigation",
+      "usesApi": [
+        "/api/auth/logout"
+      ]
+    },
+    {
+      "name": "LogUploader",
+      "file": "src/components/LogUploader.tsx",
+      "description": "Drag and drop zone for log files",
+      "usesApi": [
+        "/api/analyses"
+      ]
+    },
+    {
+      "name": "SeverityBadge",
+      "file": "src/components/SeverityBadge.tsx",
+      "description": "Colored badge indicating log severity (INFO, WARNING, ERROR, CRITICAL)",
+      "usesApi": []
+    },
+    {
+      "name": "AnomalyChart",
+      "file": "src/components/AnomalyChart.tsx",
+      "description": "Visual representation of detected anomalies over time",
+      "usesApi": []
+    },
+    {
+      "name": "LogViewer",
+      "file": "src/components/LogViewer.tsx",
+      "description": "Terminal-like or structured table view of parsed log entries",
+      "usesApi": []
+    },
+    {
+      "name": "StatCard",
+      "file": "src/components/StatCard.tsx",
+      "description": "Dashboard card for key metrics",
+      "usesApi": []
+    }
+  ],
+  "contentAreas": [
+    {
+      "order": 1,
+      "name": "Hero Section",
+      "description": "Headline: 'AI-Driven System Log Analyzer'. Subheadline: 'Detect anomalies, identify failure patterns, and generate structured reports in seconds.' CTA to Login/Register."
+    },
+    {
+      "order": 2,
+      "name": "Features",
+      "description": "Grid of cards highlighting core capabilities: Pattern Recognition, Severity Classification, OOM Detection, Service Crash Analysis."
+    },
+    {
+      "order": 3,
+      "name": "How It Works",
+      "description": "Step-by-step visual narrative: 1. Upload large Linux logs. 2. AI parses and categorizes. 3. Review structured failure reports."
+    },
+    {
+      "order": 4,
+      "name": "Value Proposition",
+      "description": "Highlighting the significant reduction in manual log inspection time."
+    },
+    {
+      "order": 5,
+      "name": "Technical Details",
+      "description": "Mentions of Python, Regex, Data Analysis, and Linux compatibility to build trust with technical users."
+    },
+    {
+      "order": 6,
+      "name": "Footer",
+      "description": "Standard footer with links, copyright, and subtle branding."
+    }
+  ],
+  "tailwindColors": {
+    "primary": "violet-800",
+    "primaryForeground": "white",
+    "secondary": "lime-600",
+    "secondaryForeground": "gray-900",
+    "accent": "fuchsia-700",
+    "accentForeground": "white",
+    "background": "white",
+    "foreground": "gray-900",
+    "muted": "gray-100",
+    "mutedForeground": "gray-500",
+    "card": "white",
+    "cardForeground": "gray-900",
+    "border": "gray-200",
+    "destructive": "red-500",
+    "destructiveForeground": "white",
+    "isDark": false
+  }
+}
